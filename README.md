@@ -141,7 +141,7 @@ For detailed test design, see `tests/TEST_STRATEGY.md`.
 
 GitHub Actions automatically runs both the `pytest` unit suite and the headless Chrome Selenium POM UI suite on **pushes**, **pull requests targeting `main`**, and **merges into `main`**.
 
-The CI workflow uses a Python version matrix (`3.10`, `3.11`, `3.12`, `3.13`), sets up Google Chrome + ChromeDriver, installs dependencies with pip caching, and executes unit and UI checks in dedicated steps.
+The CI workflow uses a Python version matrix (`3.10`, `3.11`, `3.12`, `3.13`), installs dependencies with pip caching, and executes the `pytest` unit tests and headless Chrome Selenium UI tests in dedicated steps.
 
 Workflow file: `.github/workflows/ci.yml`.
 

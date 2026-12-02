@@ -113,11 +113,12 @@ def browser_session():
 
     if browser_name == "edge":
         options = webdriver.EdgeOptions()
-        edge_binary = _find_edge_binary()
-        if edge_binary:
-            options.binary_location = edge_binary
+        configured_edge = os.getenv("EDGE_BINARY")
+        if configured_edge:
+            options.binary_location = configured_edge
         if headless:
             options.add_argument("--headless=new")
+        options.add_argument("--window-size=1440,1000")
         options.add_argument("--disable-gpu")
         options.add_argument("--disable-extensions")
         options.add_argument("--no-first-run")
@@ -135,11 +136,12 @@ def browser_session():
                 )
             options.binary_location = brave_binary
         else:
-            chrome_binary = _find_chrome_binary()
-            if chrome_binary:
-                options.binary_location = chrome_binary
+            configured_chrome = os.getenv("CHROME_BINARY")
+            if configured_chrome:
+                options.binary_location = configured_chrome
         if headless:
             options.add_argument("--headless=new")
+        options.add_argument("--window-size=1440,1000")
         options.add_argument("--disable-gpu")
         options.add_argument("--disable-extensions")
         options.add_argument("--no-first-run")
@@ -151,6 +153,8 @@ def browser_session():
         options = webdriver.FirefoxOptions()
         if headless:
             options.add_argument("-headless")
+        options.add_argument("--width=1440")
+        options.add_argument("--height=1000")
         options.set_capability("unhandledPromptBehavior", "accept")
         driver = webdriver.Firefox(options=options)
     else:
