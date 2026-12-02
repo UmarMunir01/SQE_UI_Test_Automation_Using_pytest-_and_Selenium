@@ -31,9 +31,9 @@ app/
   db.py          # SQLAlchemy init
   models.py      # User, Note models
 tests/
-  unit/          # Unit tests
-  ui/            # Browser workflow tests
-  pages/         # Page Object Model classes
+  unit/          # Unit tests (helpers, models, user & note services)
+  ui/            # Selenium browser workflow tests (auth, todos, profile)
+  pages/         # Page Object Model classes (Base, SignIn, SignUp, Todo, Profile)
   TEST_STRATEGY.md
   conftest.py
   selenium_fixtures.py
@@ -100,56 +100,48 @@ python -m pytest -v
 ### Run unit tests
 
 ```bash
-python -m pytest -v tests/unit
+python -m pytest -v -m unit tests/unit
 ```
 
 ### Run browser UI tests
 
 ```bash
-python -m pytest -v tests/ui
+python -m pytest -v -m ui tests/ui
 ```
 
 ### Browser configuration
 
-The Selenium browser can be selected using the `SELENIUM_BROWSER` environment variable.
+By default (`SELENIUM_BROWSER=auto`), the test suite automatically detects an installed browser (`chrome`, `brave`, `edge`, or `firefox`). You can also explicitly select one via `SELENIUM_BROWSER`:
 
-Supported browsers:
-
-- `brave`
+- `auto` (default)
 - `chrome`
+- `brave`
 - `edge`
+- `firefox`
 
-For headless browser execution, set `SELENIUM_HEADLESS=true`.
-
-The selected browser must be installed and available to Selenium.
+For headless browser execution, set `SELENIUM_HEADLESS=true`. Optional action pacing for live demos can be set via `SELENIUM_ACTION_DELAY` (default `0`).
 
 ## 📋 Test Coverage
 
-The automated test suite includes the following areas:
+The automated suite contains **142 pytest test cases** (**126 unit** + **16 Selenium UI**):
 
-| Test Area | Coverage |
-|---|---|
-| Unit Testing | Notes-related functionality |
-| Authentication UI | Sign up, sign in, validation, and logout |
-| Todo Browser Workflow | Add, edit, complete, and delete todos |
-| Test Fixtures | Test database, application, and browser setup |
+| Test Area | Cases | Coverage |
+|---|---:|---|
+| Unit Testing (`tests/unit/`) | 126 | `helpers`, `User`/`Note` models, `UserService`, and `NoteService` (positive, negative, ECP & BVA boundaries) |
+| Authentication UI (`tests/ui/test_authentication.py`) | 9 | Sign up, sign in, validation/duplicate errors, protected route redirects, auth navigation, and logout |
+| Todo Browser Workflow (`tests/ui/test_todo_workflow.py`) | 5 | Empty state, add, modal edit, complete/incomplete toggle, dashboard counters, and delete |
+| Profile Browser Workflow (`tests/ui/test_profile_workflow.py`) | 2 | Account metadata, completion rate metrics, navigation back to todos, and profile logout |
+| Page Objects & Fixtures (`tests/pages/`, `tests/conftest.py`) | — | Strict POM (`BasePage`, `SignInPage`, `SignUpPage`, `TodoPage`, `ProfilePage`) with explicit `WebDriverWait` and isolated DB/server fixtures |
 
-The UI tests use Selenium and the Page Object Model to interact with the application through a real browser.
+The UI tests use Selenium WebDriver and the Page Object Model (POM) to separate page locators and explicit-wait interactions from test assertions.
 
-For more information, see `tests/TEST_STRATEGY.md`.
+For detailed test design, see `tests/TEST_STRATEGY.md`.
 
 ## ☁️ Continuous Integration
 
-GitHub Actions automatically runs the test suite when code is pushed to `main` or a pull request is created for `main`.
+GitHub Actions automatically runs both the `pytest` unit suite and the headless Chrome Selenium POM UI suite on **pushes**, **pull requests targeting `main`**, and **merges into `main`**.
 
-The CI workflow uses a Python version matrix:
-
-- Python 3.10
-- Python 3.11
-- Python 3.12
-- Python 3.13
-
-It checks out the repository, installs dependencies, and runs the pytest test suite.
+The CI workflow uses a Python version matrix (`3.10`, `3.11`, `3.12`, `3.13`), sets up Google Chrome + ChromeDriver, installs dependencies with pip caching, and executes unit and UI checks in dedicated steps.
 
 Workflow file: `.github/workflows/ci.yml`.
 

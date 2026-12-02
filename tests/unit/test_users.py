@@ -2,6 +2,11 @@ import pytest
 
 from app.services.user_service import UserService
 
+pytestmark = pytest.mark.unit
+
+
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     "email,username,password,confirmation,expected_error",

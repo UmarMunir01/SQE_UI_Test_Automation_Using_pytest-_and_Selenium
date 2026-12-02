@@ -1,76 +1,80 @@
-
 import uuid
 
 import pytest
 
-
-def sign_in_test_user(sign_in_page, todo_page, user_factory):
-    user = user_factory()
-
-    sign_in_page.load()
-    sign_in_page.sign_in(user.user_name, "Strong123")
-    sign_in_page.wait_for_home()
-
-    todo_page.wait_for_visible(todo_page.NOTE_INPUT)
-
-    return user
+pytestmark = pytest.mark.ui
 
 
-@pytest.mark.ui
-def test_user_can_add_todo(sign_in_page, todo_page, user_factory):
-    sign_in_test_user(sign_in_page, todo_page, user_factory)
+def test_new_user_sees_empty_state_and_zero_stats(authenticated_todo_page):
+    assert authenticated_todo_page.has_empty_state()
+    assert authenticated_todo_page.get_stats() == {
+        "total": 0,
+        "completed": 0,
+        "pending": 0,
+    }
+    assert authenticated_todo_page.empty_note_is_valid() is False
 
+
+def test_user_can_add_todo_and_update_dashboard_stats(authenticated_todo_page):
     note_text = f"new todo {uuid.uuid4().hex[:8]}"
 
-    todo_page.add_note(note_text)
+    authenticated_todo_page.add_note(note_text)
 
-    note = todo_page.wait_for_note(note_text)
+    assert authenticated_todo_page.has_note(note_text)
+    assert note_text in authenticated_todo_page.get_note_text(note_text)
+    assert authenticated_todo_page.get_stats() == {
+        "total": 1,
+        "completed": 0,
+        "pending": 1,
+    }
+    assert "Note added successfully" in authenticated_todo_page.flash_message()
 
-    assert note_text in note.text
 
-
-@pytest.mark.ui
-def test_user_can_edit_todo(sign_in_page, todo_page, user_factory):
-    sign_in_test_user(sign_in_page, todo_page, user_factory)
-
+def test_user_can_edit_todo_through_modal(authenticated_todo_page):
     original_text = f"original todo {uuid.uuid4().hex[:8]}"
     updated_text = f"updated todo {uuid.uuid4().hex[:8]}"
 
-    todo_page.add_note(original_text)
-    todo_page.edit_note(original_text, updated_text)
+    authenticated_todo_page.add_note(original_text)
+    authenticated_todo_page.edit_note(original_text, updated_text)
 
-    note = todo_page.wait_for_note(updated_text)
-
-    assert updated_text in note.text
-    assert todo_page.driver.find_elements(
-        *todo_page.note_locator(original_text)
-    ) == []
+    assert authenticated_todo_page.has_note(updated_text)
+    assert not authenticated_todo_page.has_note(original_text)
+    assert updated_text in authenticated_todo_page.get_note_text(updated_text)
 
 
-@pytest.mark.ui
-def test_user_can_mark_todo_as_complete(
-    sign_in_page, todo_page, user_factory
-):
-    sign_in_test_user(sign_in_page, todo_page, user_factory)
-
+def test_user_can_toggle_todo_complete_and_incomplete(authenticated_todo_page):
     note_text = f"complete todo {uuid.uuid4().hex[:8]}"
 
-    todo_page.add_note(note_text)
+    authenticated_todo_page.add_note(note_text)
+    authenticated_todo_page.toggle_complete(note_text)
 
-    note = todo_page.toggle_complete(note_text)
+    assert authenticated_todo_page.is_note_completed(note_text) is True
+    assert authenticated_todo_page.get_stats() == {
+        "total": 1,
+        "completed": 1,
+        "pending": 0,
+    }
 
-    assert "line-through" in note.get_attribute("class")
+    authenticated_todo_page.toggle_complete(note_text)
+
+    assert authenticated_todo_page.is_note_completed(note_text) is False
+    assert authenticated_todo_page.get_stats() == {
+        "total": 1,
+        "completed": 0,
+        "pending": 1,
+    }
 
 
-@pytest.mark.ui
-def test_user_can_delete_todo(sign_in_page, todo_page, user_factory):
-    sign_in_test_user(sign_in_page, todo_page, user_factory)
-
+def test_user_can_delete_todo_and_restore_empty_state(authenticated_todo_page):
     note_text = f"delete todo {uuid.uuid4().hex[:8]}"
 
-    todo_page.add_note(note_text)
-    todo_page.delete_note(note_text)
+    authenticated_todo_page.add_note(note_text)
+    authenticated_todo_page.delete_note(note_text)
 
-    assert todo_page.driver.find_elements(
-        *todo_page.note_locator(note_text)
-    ) == []
+    assert not authenticated_todo_page.has_note(note_text)
+    assert authenticated_todo_page.has_empty_state()
+    assert authenticated_todo_page.get_stats() == {
+        "total": 0,
+        "completed": 0,
+        "pending": 0,
+    }

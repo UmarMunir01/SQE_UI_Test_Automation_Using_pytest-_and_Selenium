@@ -2,6 +2,11 @@ import pytest
 
 from app.utils.helpers import sanitize_input, validate_email, validate_password_strength
 
+pytestmark = pytest.mark.unit
+
+
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     "email",

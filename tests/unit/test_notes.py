@@ -2,6 +2,11 @@ import pytest
 
 from app.services.note_service import NoteService
 
+pytestmark = pytest.mark.unit
+
+
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     "content,expected_success,expected_content",
